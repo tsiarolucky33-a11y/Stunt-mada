@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUNT — Découvrez Votre Talent</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#06060c',
+            card: '#10101A',
+            magenta: '#ff007f',
+            electric: '#8A2BE2',
+            limecyber: '#b8ff00',
+            cyancyber: '#00f5d4',
+            goldcyber: '#ffd60a',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ============================================================
+       PALETTE & ANIMATIONS CINÉTIQUES STUNT / PARKOUR
+       ============================================================ */
+    body {
+      background-color: #06060c;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Fond animé avec grille cybernétique + orbes lumineux */
+    .cyber-grid-bg {
+      background-image: 
+        linear-gradient(to right, rgba(138, 43, 226, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 0, 127, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: gridMove 18s linear infinite;
+    }
+/* ... existing code ... -->
+    /* Lueurs Néon */
+    .glow-lime { box-shadow: 0 0 20px rgba(184, 255, 0, 0.25), inset 0 0 12px rgba(184, 255, 0, 0.1); }
+    .glow-cyan { box-shadow: 0 0 20px rgba(0, 245, 212, 0.25), inset 0 0 12px rgba(0, 245, 212, 0.1); }
+    .glow-magenta { box-shadow: 0 0 20px rgba(255, 0, 127, 0.28), inset 0 0 12px rgba(255, 0, 127, 0.12); }
+    .glow-gold { box-shadow: 0 0 20px rgba(255, 214, 10, 0.28), inset 0 0 12px rgba(255, 214, 10, 0.12); }
+    .glow-purple { box-shadow: 0 0 20px rgba(138, 43, 226, 0.35), inset 0 0 12px rgba(138, 43, 226, 0.15); }
+
+    /* Scrollbar discret */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #06060c; }
+    ::-webkit-scrollbar-thumb { background: #2A2A40; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-zinc-100 antialiased cyber-grid-bg flex flex-col items-center justify-center p-3 sm:p-6 relative selection:bg-[#ff007f] selection:text-white">
+
+  <!-- Orbes lumineux d'arrière-plan -->
+  <div class="fixed top-10 left-10 w-64 h-64 bg-[#8A2BE2]/20 rounded-full blur-[100px] pointer-events-none orb-float-1"></div>
+  <div class="fixed bottom-10 right-10 w-72 h-72 bg-[#ff007f]/20 rounded-full blur-[110px] pointer-events-none orb-float-2"></div>
+
+  <!-- CADRE PRINCIPAL DE L'APPLICATION -->
+  <main class="w-full max-w-md bg-[#0B0B14]/90 backdrop-blur-xl border border-white/10 rounded-[2.2rem] shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_40px_rgba(138,43,226,0.18)] overflow-hidden flex flex-col min-h-[670px] relative z-10">
+    
+    <!-- Barre supérieure néon animée -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-[#b8ff00] via-[#ff007f] to-[#00f5d4]"></div>
+
+    <!-- Barre d'état Base de Données Turso Live -->
+    <div class="px-5 pt-3 flex items-center justify-between text-[10px] font-mono">
+      <div id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400">
+        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="db-status-text">DB: SYNC...</span>
+      </div>
+      <button onclick="syncFromTurso(true)" title="Synchroniser Turso DB" class="text-zinc-500 hover:text-[#00f5d4] transition flex items-center gap-1">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Sync</span>
+      </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1 : SITE VITRINE                                  -->
+    <!-- ========================================================= -->
+    <div id="mode-vitrine" class="flex-1 flex flex-col p-5 sm:p-6 pt-3">
+      
+      <!-- HEADER : Emblème + Logo STUNT + Petite Clé Secrète Admin (🔑) en haut à droite -->
+      <header class="flex items-center justify-between mb-5">
+        <!-- Bouton Retour Accueil / Emblème gauche -->
+        <button onclick="goVitrineHome()" title="Accueil STUNT" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 flex items-center justify-center text-[#b8ff00] transition-all hover:scale-110 active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </button>
+
+        <!-- Logo STUNT Central Flottant -->
+        <div onclick="goVitrineHome()" class="cursor-pointer logo-float px-5 py-2 rounded-2xl border border-[#ff007f]/60 bg-gradient-to-r from-[#8A2BE2]/20 via-[#121220] to-[#ff007f]/20 glow-magenta transition-transform hover:scale-105">
+          <h1 class="logo-glitch font-display font-black text-xl sm:text-2xl tracking-[0.22em] text-white">
+            STUNT
+          </h1>
+        </div>
+
+        <!-- PETITE CLÉ SECRÈTE ADMIN (🔑) EN HAUT À DROITE -->
+        <button onclick="openAdminKeyModal()" title="Accès Admin" class="relative w-10 h-10 rounded-full bg-gradient-to-br from-[#8A2BE2]/25 to-[#ff007f]/25 hover:from-[#8A2BE2]/50 hover:to-[#ff007f]/50 border border-[#ff007f]/50 text-[#b8ff00] flex items-center justify-center transition-all duration-300 hover:rotate-12 hover:scale-110 active:scale-95 glow-purple">
+          <!-- Icône Clé SVG -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <!-- Point rouge si des paiements attendent confirmation -->
+          <span id="key-notif-dot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#ff007f] border-2 border-[#0B0B14] animate-ping"></span>
+          <span id="key-notif-static" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#ff007f] border-2 border-[#0B0B14]"></span>
+        </button>
+      </header>
+
+      <!-- ======================================================= -->
+      <!-- VITRINE VUE 1 : ACCUEIL / NIVEAUX                       -->
+      <!-- ======================================================= -->
+      <section id="vitrine-screen-1" class="flex-1 flex flex-col justify-between screen-transition">
+        <div>
+          <div class="text-center mb-4 stagger-1">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-display font-bold tracking-[0.28em] text-zinc-300 uppercase">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#b8ff00] animate-pulse"></span>
+              NIVEAU
+              <span class="w-1.5 h-1.5 rounded-full bg-[#ff007f] animate-pulse"></span>
+            </span>
+          </div>
+
+          <!-- 4 Boutons Niveaux Ultra-Stylés avec flèches animées -->
+          <div class="space-y-3">
+            <!-- 1. DÉBUTANT (Cyber Lime - 2 000 AR) -->
+            <button onclick="selectLevel('DEBUTANT')" class="stagger-1 btn-shine w-full group flex items-center gap-3 text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="text-[#b8ff00] font-black text-lg group-hover:translate-x-1.5 transition-transform duration-300">➔</span>
+              <div class="flex-1 py-3 px-5 rounded-2xl border border-[#b8ff00]/60 bg-gradient-to-r from-[#b8ff00]/15 via-[#131610] to-[#12121C] group-hover:border-[#b8ff00] group-hover:from-[#b8ff00]/25 text-white font-display font-bold tracking-wider flex items-center justify-between glow-lime transition-all">
+                <span class="text-[#b8ff00] group-hover:text-white transition-colors">DÉBUTANT</span>
+                <span id="badge-DEBUTANT" class="text-[11px] font-sans font-extrabold px-3 py-1 rounded-full bg-[#b8ff00]/15 border border-[#b8ff00]/40 text-[#b8ff00]">2 000 AR</span>
+              </div>
+            </button>
+
+            <!-- 2. MOYEN (Electric Cyan - 4 000 AR) -->
+            <button onclick="selectLevel('MOYEN')" class="stagger-2 btn-shine w-full group flex items-center gap-3 text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="text-[#00f5d4] font-black text-lg group-hover:translate-x-1.5 transition-transform duration-300">➔</span>
+              <div class="flex-1 py-3 px-5 rounded-2xl border border-[#00f5d4]/60 bg-gradient-to-r from-[#00f5d4]/15 via-[#0E1620] to-[#12121C] group-hover:border-[#00f5d4] group-hover:from-[#00f5d4]/25 text-white font-display font-bold tracking-wider flex items-center justify-between glow-cyan transition-all">
+                <span class="text-[#00f5d4] group-hover:text-white transition-colors">MOYEN</span>
+                <span id="badge-MOYEN" class="text-[11px] font-sans font-extrabold px-3 py-1 rounded-full bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[#00f5d4]">4 000 AR</span>
+              </div>
+            </button>
+
+            <!-- 3. AVANCÉ (Neon Magenta - 8 000 AR) -->
+            <button onclick="selectLevel('AVANCE')" class="stagger-3 btn-shine w-full group flex items-center gap-3 text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="text-[#ff007f] font-black text-lg group-hover:translate-x-1.5 transition-transform duration-300">➔</span>
+              <div class="flex-1 py-3 px-5 rounded-2xl border border-[#ff007f]/60 bg-gradient-to-r from-[#ff007f]/15 via-[#1D0F19] to-[#12121C] group-hover:border-[#ff007f] group-hover:from-[#ff007f]/25 text-white font-display font-bold tracking-wider flex items-center justify-between glow-magenta transition-all">
+                <span class="text-[#ff007f] group-hover:text-white transition-colors">AVANCÉ</span>
+                <span id="badge-AVANCE" class="text-[11px] font-sans font-extrabold px-3 py-1 rounded-full bg-[#ff007f]/15 border border-[#ff007f]/40 text-[#ff007f]">8 000 AR</span>
+              </div>
+            </button>
+
+            <!-- 4. PRO (Cyber Gold - 15 000 AR) -->
+            <button onclick="selectLevel('PRO')" class="stagger-4 btn-shine w-full group flex items-center gap-3 text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="text-[#ffd60a] font-black text-lg group-hover:translate-x-1.5 transition-transform duration-300">➔</span>
+              <div class="flex-1 py-3 px-5 rounded-2xl border border-[#ffd60a]/60 bg-gradient-to-r from-[#ffd60a]/15 via-[#1D160E] to-[#12121C] group-hover:border-[#ffd60a] group-hover:from-[#ffd60a]/25 text-white font-display font-bold tracking-wider flex items-center justify-between glow-gold transition-all">
+                <span class="text-[#ffd60a] group-hover:text-white transition-colors">PRO</span>
+                <span id="badge-PRO" class="text-[11px] font-sans font-extrabold px-3 py-1 rounded-full bg-[#ffd60a]/15 border border-[#ffd60a]/40 text-[#ffd60a]">15 000 AR</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Vérification d'accès déjà payé (interroge Turso DB) -->
+          <div class="stagger-4 mt-4 pt-3 border-t border-white/10">
+            <button onclick="toggleCheckAccessBox()" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-zinc-300 hover:text-[#00f5d4] flex items-center justify-center gap-2 transition">
+              <span>🔓 Déjà payé ? Vérifier mon accès</span>
+            </button>
+            <div id="check-access-box" class="hidden mt-2.5 bg-[#12121E] border border-[#00f5d4]/40 rounded-2xl p-3 space-y-2">
+              <p class="text-[11px] text-zinc-400">Entrez votre <strong class="text-white">Email / Numéro</strong> ou <strong class="text-[#00f5d4]">ID REF</strong> :</p>
+              <div class="flex gap-2">
+                <input id="input-verify-access" type="text" placeholder="Ex: 94820174 ou email..." class="flex-1 min-w-0 bg-[#08080F] border border-white/15 focus:border-[#00f5d4] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none" />
+                <button onclick="verifyUserAccessInTurso()" class="px-3.5 py-2 rounded-xl bg-[#00f5d4] text-black font-display font-black text-[10px] tracking-wider hover:opacity-90 transition active:scale-95">
+                  VÉRIFIER
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slogan Cinétique Bas de Page -->
+        <div class="stagger-5 mt-5 pt-4 border-t border-white/10 text-center">
+          <p class="font-display font-black text-base sm:text-lg tracking-[0.2em] leading-relaxed kinetic-gradient-text uppercase">
+            DÉCOUVREZ<br/>VOTRE<br/>TALENT
+          </p>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- VITRINE VUE 2 : INSCRIPTION & PAIEMENT MVOLA            -->
+      <!-- ======================================================= -->
+      <section id="vitrine-screen-2" class="hidden flex-1 flex flex-col justify-between screen-transition">
+        <div class="space-y-4">
+          <!-- Niveau sélectionné -->
+          <div class="flex justify-center">
+            <div id="pay-level-pill" class="px-6 py-2 rounded-2xl border border-[#00F0FF] bg-[#00F0FF]/15 text-[#00F0FF] font-display font-extrabold tracking-[0.2em] text-sm uppercase glow-cyan">
+              MOYEN
+            </div>
+          </div>
+
+          <!-- Connexion Google ou Email / Numéro -->
+          <div class="bg-[#12121E]/90 border border-white/10 rounded-2xl p-4 space-y-3">
+            <button type="button" onclick="simulateGoogleAuth()" class="btn-shine w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-bold text-sm flex items-center justify-center gap-2.5 transition shadow-lg active:scale-98">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/>
+              </svg>
+              <span>Continuer avec Google</span>
+            </button>
+
+            <input id="input-user-contact" type="text" placeholder="Votre Nom, Email ou Numéro" class="w-full bg-[#090912] border border-white/15 focus:border-[#ff007f] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+          </div>
+
+          <!-- Bloc Paiement MVola avec le numéro exact : 038 55 388 89 -->
+          <div class="bg-[#12121E]/90 border border-white/10 rounded-2xl p-4 space-y-3.5">
+            <div class="text-center">
+              <p id="pay-subtitle" class="text-[11px] font-display font-bold tracking-[0.22em] text-zinc-400 uppercase">NIVEAU MOYEN</p>
+            </div>
+
+            <!-- Montant + Numéro MVola cliquable pour copier -->
+            <div class="bg-[#08080E] border border-[#b8ff00]/40 rounded-2xl p-3.5 space-y-2.5 glow-lime">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-zinc-400 font-medium">Tarif :</span>
+                <span id="pay-price-display" class="font-display font-black text-xl text-[#b8ff00]">4 000 AR</span>
+              </div>
+
+              <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#b8ff00] text-black font-black text-xs tracking-wide">MVola</span>
+                  <span class="font-mono font-extrabold text-sm sm:text-base text-white tracking-wider">038 55 388 89</span>
+                </div>
+                <button type="button" onclick="copyMvolaNumber()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#b8ff00] text-zinc-200 hover:text-black text-[11px] font-bold transition active:scale-95 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copier</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Champ ID REF + Bouton PAYER -->
+            <div class="space-y-2">
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                ID REF (Référence MVola)
+              </label>
+              <div class="flex gap-2">
+                <input id="input-ref-id" type="text" placeholder="Ex: 94820174" class="flex-1 min-w-0 bg-[#090912] border border-white/15 focus:border-[#b8ff00] rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-zinc-500 outline-none transition" />
+                <button id="btn-submit-pay" onclick="submitPayment()" class="btn-shine px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff007f] to-[#8A2BE2] hover:from-[#ff1a8c] hover:to-[#993df0] text-white font-display font-black text-xs tracking-wider shadow-lg shadow-[#ff007f]/30 transition active:scale-95">
+                  PAYER
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirmation d'envoi -->
+            <div id="pending-box" class="hidden rounded-xl bg-[#8A2BE2]/15 border border-[#8A2BE2]/50 p-3 text-xs text-purple-200 space-y-1.5">
+              <p class="font-semibold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#b8ff00] animate-ping"></span>
+                Enregistré dans Turso DB ! L’Admin va valider votre référence MVola.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="goVitrineHome()" class="mt-4 text-xs font-medium text-zinc-400 hover:text-[#b8ff00] text-center py-2 transition">
+          ← Retour aux niveaux
+        </button>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- VITRINE VUE 3 : ESPACE VIDÉOS (VIDÉO I, II, III...)     -->
+      <!-- ======================================================= -->
+      <section id="vitrine-screen-3" class="hidden flex-1 flex flex-col screen-transition">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-display uppercase tracking-widest text-zinc-400">Accès VIP Débloqué</span>
+            <h2 id="video-level-title" class="font-display font-black text-lg text-[#CCFF00] tracking-wider">NIVEAU MOYEN</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#CCFF00]/15 border border-[#CCFF00]/40 text-[#CCFF00] text-[10px] font-display font-bold tracking-wider">
+            ✓ ACTIF
+          </span>
+        </div>
+
+        <!-- Liste des Vidéos avec lecteur animé << |> >> -->
+        <div id="videos-container" class="space-y-4 overflow-y-auto pr-1 max-h-[470px]">
+          <!-- Injecté par JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2 : PANNEAU ADMIN (PROTÉGÉ PAR CODE: stuntprk)    -->
+    <!-- ========================================================= -->
+    <div id="mode-admin" class="hidden flex-1 flex flex-col p-5 sm:p-6">
+      
+      <!-- Header Admin (Maison 🏠 pour revenir au Site Vitrine + Titre + Verrouiller) -->
+      <header class="flex items-center justify-between mb-6">
+        <button onclick="exitAdminToVitrine()" title="Retour Site Vitrine" class="w-10 h-10 rounded-xl border border-[#CCFF00]/50 bg-[#CCFF00]/10 hover:bg-[#CCFF00] text-[#CCFF00] hover:text-black flex items-center justify-center transition-all hover:scale-105 active:scale-95 glow-lime">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </button>
+
+        <div class="text-center">
+          <span class="block text-[9px] font-display tracking-[0.25em] text-[#FF007F] uppercase">Mode Sécurisé</span>
+          <span id="admin-header-title" class="font-display font-black text-base tracking-[0.2em] text-white uppercase">
+            ADMIN
+          </span>
+        </div>
+
+        <button onclick="showAdminScreen(1)" title="Menu Principal Admin" class="w-10 h-10 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-zinc-300 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- ======================================================= -->
+      <!-- ADMIN VUE 1 : UPLOAD VID + NIVEAUX + REVENU/CONFIRMATION -->
+      <!-- ======================================================= -->
+      <section id="admin-screen-1" class="flex-1 flex flex-col justify-between screen-transition">
+        <div class="space-y-4">
+          <!-- Encadré Upload Vid -->
+          <div class="bg-[#12121E] border-2 border-dashed border-[#8A2BE2]/60 rounded-2xl p-4 text-center space-y-3 glow-purple">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-[#8A2BE2]/30 to-[#FF007F]/30 border border-[#FF007F]/50 flex items-center justify-center text-[#CCFF00] animate-bounce">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-extrabold text-xs tracking-[0.2em] text-white">UPLOAD VID</h3>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Ajouter une vidéo dans un niveau</p>
+            </div>
+
+            <div class="space-y-2 text-left">
+              <input id="admin-vid-title" type="text" placeholder="Titre (ex: VIDÉO IV - Backflip)" class="w-full bg-[#090912] border border-white/15 focus:border-[#00f5d4] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none" />
+              <input id="admin-vid-url" type="text" placeholder="Lien vidéo MP4 ou YouTube (optionnel)" class="w-full bg-[#090912] border border-white/15 focus:border-[#00f5d4] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- 4 Boutons Niveaux pour publier la vidéo -->
+          <div class="space-y-2">
+            <p class="text-[10px] font-display font-bold text-zinc-400 uppercase tracking-widest px-1">Publier dans Turso DB :</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="adminUploadVideo('DEBUTANT')" class="btn-shine py-2.5 px-3 rounded-xl border border-[#b8ff00]/50 bg-[#b8ff00]/10 hover:bg-[#b8ff00] text-[#b8ff00] hover:text-black font-display font-bold text-xs tracking-wider transition flex items-center justify-between">
+                <span>• DÉBUTANT</span>
+                <span>+</span>
+              </button>
+              <button onclick="adminUploadVideo('MOYEN')" class="btn-shine py-2.5 px-3 rounded-xl border border-[#00f5d4]/50 bg-[#00f5d4]/10 hover:bg-[#00f5d4] text-[#00f5d4] hover:text-black font-display font-bold text-xs tracking-wider transition flex items-center justify-between">
+                <span>• MOYEN</span>
+                <span>+</span>
+              </button>
+              <button onclick="adminUploadVideo('AVANCE')" class="btn-shine py-2.5 px-3 rounded-xl border border-[#ff007f]/50 bg-[#ff007f]/10 hover:bg-[#ff007f] text-[#ff007f] hover:text-white font-display font-bold text-xs tracking-wider transition flex items-center justify-between">
+                <span>• AVANCÉ</span>
+                <span>+</span>
+              </button>
+              <button onclick="adminUploadVideo('PRO')" class="btn-shine py-2.5 px-3 rounded-xl border border-[#ffd60a]/50 bg-[#ffd60a]/10 hover:bg-[#ffd60a] text-[#ffd60a] hover:text-black font-display font-bold text-xs tracking-wider transition flex items-center justify-between">
+                <span>• PRO</span>
+                <span>+</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons REVENU & CONFIRMATION -->
+        <div class="space-y-2.5 pt-4 border-t border-white/10">
+          <button onclick="showAdminScreen(2)" class="btn-shine w-full py-3.5 px-4 rounded-2xl border border-[#ffd60a]/60 bg-gradient-to-r from-[#ffd60a]/15 to-transparent hover:from-[#ffd60a] hover:to-amber-500 text-[#ffd60a] hover:text-black font-display font-bold text-xs tracking-[0.2em] flex items-center justify-between transition glow-gold">
+            <span>• REVENUE</span>
+            <span id="mini-revenue-pill" class="font-sans font-black text-xs px-3 py-1 rounded-full bg-black/50 text-[#ffd60a]">0 AR</span>
+          </button>
+
+          <button onclick="showAdminScreen(3)" class="btn-shine w-full py-3.5 px-4 rounded-2xl border border-[#ff007f]/60 bg-gradient-to-r from-[#ff007f]/15 to-transparent hover:from-[#ff007f] hover:to-[#8A2BE2] text-[#ff007f] hover:text-white font-display font-bold text-xs tracking-[0.2em] flex items-center justify-between transition glow-magenta">
+            <span>• CONFIRMATION</span>
+            <span id="mini-pending-pill" class="font-sans font-black text-xs px-2.5 py-0.5 rounded-full bg-[#ff007f] text-white">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ADMIN VUE 2 : REVENUE (INITIALISÉ À 0 AR / SUM Turso)   -->
+      <!-- ======================================================= -->
+      <section id="admin-screen-2" class="hidden flex-1 flex flex-col justify-between screen-transition">
+        <div class="space-y-5 my-auto">
+          <div class="bg-gradient-to-br from-[#151525] via-[#0E0E18] to-[#090910] border border-[#ffd60a]/60 rounded-3xl p-6 text-center space-y-4 glow-gold">
+            <div class="inline-block px-4 py-1 rounded-full bg-[#ffd60a]/15 border border-[#ffd60a]/30 text-[#ffd60a] font-display font-bold text-xs tracking-[0.25em]">
+              SOLDE EN AR
+            </div>
+
+            <div class="py-5 border-y border-white/10">
+              <p id="total-solde-display" class="font-display font-black text-4xl sm:text-5xl kinetic-gradient-text tracking-wider">
+                0 AR
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 px-1">
+              <span>MVola: <strong class="text-white">038 55 388 89</strong></span>
+              <button onclick="syncFromTurso(true)" class="text-[#00f5d4] hover:underline transition flex items-center gap-1">
+                <span>↻ Actualiser Turso</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Historique des paiements validés -->
+          <div class="bg-[#12121E] border border-white/10 rounded-2xl p-4">
+            <h4 class="text-[11px] font-display font-bold text-zinc-400 tracking-wider mb-3">ENCAISSEMENTS CONFIRMÉS (TURSO)</h4>
+            <div id="revenue-history-list" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+              <!-- Injecté par JS -->
+            </div>
+          </div>
+        </div>
+
+        <button onclick="showAdminScreen(1)" class="mt-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-display font-bold tracking-wider text-zinc-300 transition">
+          ← RETOUR ADMIN
+        </button>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ADMIN VUE 3 : CONFIRMATION (NOM / REF   ✕ ✓)            -->
+      <!-- ======================================================= -->
+      <section id="admin-screen-3" class="hidden flex-1 flex flex-col justify-between screen-transition">
+        <div class="space-y-3 overflow-y-auto max-h-[470px] pr-1" id="confirmation-list">
+          <!-- Injecté par JS -->
+        </div>
+
+        <button onclick="showAdminScreen(1)" class="mt-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-display font-bold tracking-wider text-zinc-300 transition">
+          ← RETOUR ADMIN
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL CODE SECRET ADMIN (Code : stuntprk)                 -->
+  <!-- ========================================================= -->
+  <div id="admin-key-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="admin-modal-card" class="w-full max-w-xs bg-[#11111D] border border-[#FF007F]/60 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_50px_rgba(255,0,127,0.3)] screen-transition">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-[#FF007F] to-[#8A2BE2] text-white flex items-center justify-center shadow-lg">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+      </div>
+
+      <div>
+        <h3 class="font-display font-black text-base tracking-widest text-white">ACCÈS ADMIN</h3>
+        <p class="text-xs text-zinc-400 mt-1">Entrez le code secret pour déverrouiller</p>
+      </div>
+
+      <form onsubmit="verifyAdminCode(event)" class="space-y-3">
+        <input id="admin-secret-input" type="password" autocomplete="off" placeholder="Code secret..." class="w-full text-center font-mono tracking-widest bg-[#08080F] border border-white/20 focus:border-[#CCFF00] rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition" />
+        
+        <p id="admin-code-error" class="hidden text-[11px] font-semibold text-[#FF007F]">
+          Code incorrect ! Réessayez.
+        </p>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAdminKeyModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 text-xs font-bold transition">
+            Annuler
+          </button>
+          <button type="submit" class="btn-shine flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#CCFF00] to-[#00F0FF] text-black font-display font-black text-xs tracking-wider shadow-lg transition active:scale-95">
+            ENTRER
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="px-5 py-3 rounded-2xl bg-[#121220] border border-[#CCFF00]/60 text-white text-xs font-bold shadow-2xl flex items-center gap-2.5 glow-lime">
+      <span id="toast-icon">⚡</span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIQUE JAVASCRIPT                                        -->
+  <!-- ========================================================= -->
+  <!-- LOGIQUE JAVASCRIPT + CONNEXION TURSO LIBSQL HTTP PIPELINE -->
+  <!-- ========================================================= -->
+  <script>
+    // Configuration Turso libSQL HTTP Pipeline API
+    const TURSO_HTTP_URL = 'https://gt-database-tsiarolucky33-a11y.aws-ap-northeast-1.turso.io/v2/pipeline';
+    const TURSO_AUTH_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0ODE4MzAsImlkIjoiMDFhMjQ2OTctNzcwMS03OWQ1LTlkMzMtODNiM2ZlY2NkYTg2Iiwia2lkIjoiajlrNGdRaldLVFllUFNUcGc5c3YyaHJOaDRkekYyZTl6VWRHUUxtbzkwOCIsInJpZCI6IjhlYTRiM2M3LTFkMTMtNDI3Yy1hMDVmLTEyMzYxNWUzMTc1YSJ9.e1KFsZszbVbkXL_CXiFSY83HEOs3dCdBouuKSZKWVVB6UQKHv18c5-ekVBjrSnP1tQo245S3zLMNbZndrhzCCg';
+
+    const ADMIN_SECRET_CODE = 'stuntprk';
+    const MVOLA_NUMBER_RAW = '0385538889';
+    const STORAGE_KEY = 'stunt_turso_cache_v3';
+
+    const LEVELS_CONFIG = {
+      DEBUTANT: { label: 'DÉBUTANT', price: 2000,  accent: '#b8ff00' },
+      MOYEN:    { label: 'MOYEN',    price: 4000,  accent: '#00f5d4' },
+      AVANCE:   { label: 'AVANCÉ',   price: 8000,  accent: '#ff007f' },
+      PRO:      { label: 'PRO',      price: 15000, accent: '#ffd60a' }
+    };
+
+    const DEFAULT_VIDEOS = {
+      DEBUTANT: [
+        { id: 'def_1', title: 'VIDÉO I — Équilibre & Bases', url: 'https://assets.mixkit.co/videos/preview/mixkit-motorcyclist-riding-on-a-road-at-sunset-41763-large.mp4' },
+        { id: 'def_2', title: 'VIDÉO II — Contrôle Frein Arrière', url: 'https://assets.mixkit.co/videos/preview/mixkit-biker-riding-his-motorcycle-on-the-highway-41766-large.mp4' },
+        { id: 'def_3', title: 'VIDÉO III — Premier Wheelie', url: 'https://assets.mixkit.co/videos/preview/mixkit-man-riding-a-motorcycle-on-a-dirt-road-41769-large.mp4' }
+      ],
+      MOYEN: [
+        { id: 'def_4', title: 'VIDÉO I — Point d’Équilibre', url: 'https://assets.mixkit.co/videos/preview/mixkit-biker-riding-his-motorcycle-on-the-highway-41766-large.mp4' },
+        { id: 'def_5', title: 'VIDÉO II — Stoppie Maîtrisé', url: 'https://assets.mixkit.co/videos/preview/mixkit-motorcyclist-riding-on-a-road-at-sunset-41763-large.mp4' },
+        { id: 'def_6', title: 'VIDÉO III — Drift & Virage', url: 'https://assets.mixkit.co/videos/preview/mixkit-man-riding-a-motorcycle-on-a-dirt-road-41769-large.mp4' }
+      ],
+      AVANCE: [
+        { id: 'def_7', title: 'VIDÉO I — Circle Wheelie', url: 'https://assets.mixkit.co/videos/preview/mixkit-man-riding-a-motorcycle-on-a-dirt-road-41769-large.mp4' },
+        { id: 'def_8', title: 'VIDÉO II — High Chair Combo', url: 'https://assets.mixkit.co/videos/preview/mixkit-biker-riding-his-motorcycle-on-the-highway-41766-large.mp4' },
+        { id: 'def_9', title: 'VIDÉO III — Combo Urbain', url: 'https://assets.mixkit.co/videos/preview/mixkit-motorcyclist-riding-on-a-road-at-sunset-41763-large.mp4' }
+      ],
+      PRO: [
+        { id: 'def_10', title: 'VIDÉO I — Freestyle Pro Master', url: 'https://assets.mixkit.co/videos/preview/mixkit-motorcyclist-riding-on-a-road-at-sunset-41763-large.mp4' },
+        { id: 'def_11', title: 'VIDÉO II — Figures Extrêmes', url: 'https://assets.mixkit.co/videos/preview/mixkit-man-riding-a-motorcycle-on-a-dirt-road-41769-large.mp4' },
+        { id: 'def_12', title: 'VIDÉO III — Championnat Stunt', url: 'https://assets.mixkit.co/videos/preview/mixkit-biker-riding-his-motorcycle-on-the-highway-41766-large.mp4' }
+      ]
+    };
+
+    let appState = loadLocalCache();
+    let currentSelectedLevel = 'MOYEN';
+    let isDbOnline = false;
+
+    function loadLocalCache() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn(e);
+      }
+      return {
+        solde: 0,
+        unlockedLevels: [],
+        videos: JSON.parse(JSON.stringify(DEFAULT_VIDEOS)),
+        pendingPayments: [],
+        approvedHistory: []
+      };
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn(e);
+      }
+      updateUIState();
+    }
+
+    // =========================================================
+    // CLIENT HTTP PIPELINE TURSO LIBSQL
+    // =========================================================
+    function setDbStatus(status, label) {
+      const dot = document.getElementById('db-status-dot');
+      const text = document.getElementById('db-status-text');
+      const badge = document.getElementById('db-status-badge');
+      if (!dot || !text) return;
+
+      text.textContent = label;
+      if (status === 'online') {
+        isDbOnline = true;
+        dot.className = 'w-2 h-2 rounded-full bg-[#b8ff00] animate-pulse';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b8ff00]/10 border border-[#b8ff00]/30 text-[#b8ff00]';
+      } else if (status === 'sync') {
+        dot.className = 'w-2 h-2 rounded-full bg-[#00f5d4] animate-ping';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00f5d4]/10 border border-[#00f5d4]/30 text-[#00f5d4]';
+      } else {
+        isDbOnline = false;
+        dot.className = 'w-2 h-2 rounded-full bg-[#ff007f]';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ff007f]/10 border border-[#ff007f]/30 text-[#ff007f]';
+      }
+    }
+
+    // Conversion d'une valeur JS en argument typé Turso Hrana v2
+    function toTursoArg(val) {
+      if (val === null || val === undefined) return { type: 'null' };
+      if (typeof val === 'number') {
+        return Number.isInteger(val)
+          ? { type: 'integer', value: String(val) }
+          : { type: 'float', value: val };
+      }
+      return { type: 'text', value: String(val) };
+    }
+
+    // Parse une réponse SQL Turso en tableau d'objets JS
+    function parseTursoResult(resultObj) {
+      if (!resultObj || !resultObj.cols || !resultObj.rows) return [];
+      const cols = resultObj.cols.map(c => c.name);
+      return resultObj.rows.map(row => {
+        const obj = {};
+        row.forEach((cell, i) => {
+          if (cell.type === 'null') obj[cols[i]] = null;
+          else if (cell.type === 'integer') obj[cols[i]] = parseInt(cell.value, 10);
+          else if (cell.type === 'float') obj[cols[i]] = parseFloat(cell.value);
+          else obj[cols[i]] = cell.value;
+        });
+        return obj;
+      });
+    }
+
+    // Exécute une ou plusieurs requêtes SQL sur Turso via HTTP
+    async function executeTursoPipeline(statements) {
+      const requests = statements.map(st => ({
+        type: 'execute',
+        stmt: {
+          sql: st.sql,
+          args: (st.args || []).map(toTursoArg)
+        }
+      }));
+      requests.push({ type: 'close' });
+
+      const response = await fetch(TURSO_HTTP_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${TURSO_AUTH_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ requests })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP Turso ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (!data.results) throw new Error('Format réponse Turso invalide');
+
+      return data.results.map(r => {
+        if (r.type === 'error') {
+          throw new Error(r.error?.message || 'Erreur SQL Turso');
+        }
+        return r.response?.result ? parseTursoResult(r.response.result) : null;
+      });
+    }
+
+    // Initialisation automatique des tables + Synchronisation complète
+    async function initAndSyncTurso() {
+      setDbStatus('sync', 'DB: SYNC...');
+      try {
+        await executeTursoPipeline([
+          {
+            sql: `CREATE TABLE IF NOT EXISTS payments (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              user_contact TEXT,
+              level TEXT,
+              amount INTEGER,
+              ref_id TEXT,
+              status TEXT DEFAULT 'pending',
+              created_at TEXT
+            )`
+          },
+          {
+            sql: `CREATE TABLE IF NOT EXISTS videos (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              level TEXT,
+              title TEXT,
+              video_url TEXT,
+              duration TEXT,
+              created_at TEXT
+            )`
+          }
+        ]);
+        await syncFromTurso(false);
+      } catch (err) {
+        console.error('Erreur connexion Turso:', err);
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+      }
+    }
+
+    async function syncFromTurso(notify = false) {
+      setDbStatus('sync', 'DB: SYNC...');
+      try {
+        const results = await executeTursoPipeline([
+          { sql: `SELECT id, user_contact, level, amount, ref_id, status, created_at FROM payments ORDER BY id DESC` },
+          { sql: `SELECT COALESCE(SUM(amount), 0) AS total_solde FROM payments WHERE status = 'approved'` },
+          { sql: `SELECT id, level, title, video_url, duration, created_at FROM videos ORDER BY id ASC` }
+        ]);
+
+        const allPayments = results[0] || [];
+        const sumRows = results[1] || [];
+        const customVideos = results[2] || [];
+
+        // Revenu = SUM(amount) des paiements 'approved' (0 AR par défaut)
+        appState.solde = sumRows.length > 0 ? Number(sumRows[0].total_solde || 0) : 0;
+
+        // Paiements en attente ('pending')
+        appState.pendingPayments = allPayments
+          .filter(p => p.status === 'pending')
+          .map(p => ({
+            id: p.id,
+            name: p.user_contact || 'Rider STUNT',
+            ref: p.ref_id,
+            level: p.level,
+            amount: Number(p.amount)
+          }));
+
+        // Historique des paiements approuvés ('approved')
+        appState.approvedHistory = allPayments
+          .filter(p => p.status === 'approved')
+          .map(p => ({
+            id: p.id,
+            name: p.user_contact || 'Rider STUNT',
+            level: LEVELS_CONFIG[p.level]?.label || p.level,
+            amount: Number(p.amount)
+          }));
+
+        // Reconstruction des vidéos (Base + Vidéos ajoutées dans Turso)
+        const mergedVideos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
+        customVideos.forEach(v => {
+          if (!mergedVideos[v.level]) mergedVideos[v.level] = [];
+          mergedVideos[v.level].push({
+            id: 'turso_' + v.id,
+            title: v.title,
+            url: v.video_url
+          });
+        });
+        appState.videos = mergedVideos;
+
+        saveLocalCache();
+        setDbStatus('online', 'DB: ONLINE');
+
+        // Rafraîchit la vue Admin active si ouverte
+        if (!document.getElementById('admin-screen-2').classList.contains('hidden')) renderRevenus();
+        if (!document.getElementById('admin-screen-3').classList.contains('hidden')) renderConfirmations();
+
+        if (notify) showToast('Base Turso synchronisée !', '⚡');
+      } catch (err) {
+        console.error('Erreur sync Turso:', err);
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+        if (notify) showToast('Mode hors-ligne (cache local)', '⚠️');
+      }
+    }
+
+    function formatAr(amount) {
+      return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' AR';
+    }
+
+    let toastTimer;
+    function showToast(message, icon = '⚡') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    // Copier le numéro MVola 0385538889
+    function copyMvolaNumber() {
+      const tempInput = document.createElement('input');
+      tempInput.value = MVOLA_NUMBER_RAW;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Numéro MVola 0385538889 copié !', '📋');
+    }
+
+    // =========================================================
+    // GESTION DU CODE SECRET ADMIN (stuntprk)
+    // =========================================================
+    function openAdminKeyModal() {
+      const modal = document.getElementById('admin-key-modal');
+      const input = document.getElementById('admin-secret-input');
+      const err = document.getElementById('admin-code-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closeAdminKeyModal() {
+      document.getElementById('admin-key-modal').classList.add('hidden');
+    }
+
+    async function verifyAdminCode(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-secret-input');
+      const card = document.getElementById('admin-modal-card');
+      const err = document.getElementById('admin-code-error');
+
+      if (input.value.trim() === ADMIN_SECRET_CODE) {
+        closeAdminKeyModal();
+        document.getElementById('mode-vitrine').classList.add('hidden');
+        document.getElementById('mode-admin').classList.remove('hidden');
+        showAdminScreen(1);
+        showToast('Espace Admin déverrouillé', '🔓');
+        await syncFromTurso(false);
+      } else {
+        err.classList.remove('hidden');
+        card.classList.remove('shake-error');
+        void card.offsetWidth;
+        card.classList.add('shake-error');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function exitAdminToVitrine() {
+      document.getElementById('mode-admin').classList.add('hidden');
+      document.getElementById('mode-vitrine').classList.remove('hidden');
+      updateUIState();
+    }
+
+    // =========================================================
+    // NAVIGATION SITE VITRINE & VÉRIFICATION ACCÈS TURSO
+    // =========================================================
+    function showVitrineScreen(num) {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`vitrine-screen-${n}`);
+        if (n === num) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    function goVitrineHome() {
+      showVitrineScreen(1);
+      updateUIState();
+    }
+
+    function toggleCheckAccessBox() {
+      const box = document.getElementById('check-access-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('input-verify-access').focus();
+      }
+    }
+
+    async function verifyUserAccessInTurso() {
+      const query = document.getElementById('input-verify-access').value.trim();
+      if (!query) {
+        showToast('Entrez votre Email, Numéro ou ID REF', '⚠️');
+        return;
+      }
+
+      setDbStatus('sync', 'DB: CHECK...');
+      try {
+        const cleanRef = query.toUpperCase().startsWith('REF') ? query.toUpperCase() : `REF #${query.toUpperCase()}`;
+        const res = await executeTursoPipeline([
+          {
+            sql: `SELECT level, status FROM payments WHERE (LOWER(user_contact) = LOWER(?) OR UPPER(ref_id) = UPPER(?) OR UPPER(ref_id) = UPPER(?)) ORDER BY id DESC`,
+            args: [query, query, cleanRef]
+          }
+        ]);
+        setDbStatus('online', 'DB: ONLINE');
+
+        const rows = res[0] || [];
+        if (rows.length === 0) {
+          showToast('Aucune transaction trouvée pour ce contact/REF.', '🔍');
+          return;
+        }
+
+        const approvedRows = rows.filter(r => r.status === 'approved');
+        if (approvedRows.length > 0) {
+          approvedRows.forEach(r => {
+            if (!appState.unlockedLevels.includes(r.level)) {
+              appState.unlockedLevels.push(r.level);
+            }
+          });
+          saveLocalCache();
+          const latestLevel = approvedRows[0].level;
+          showToast(`Accès ${LEVELS_CONFIG[latestLevel]?.label || latestLevel} débloqué !`, '🎉');
+          openVideoLibrary(latestLevel);
+        } else {
+          showToast('Paiement encore en attente de validation Admin.', '⏳');
+        }
+      } catch (err) {
+        console.error(err);
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+        showToast('Impossible de vérifier en ligne pour le moment.', '⚠️');
+      }
+    }
+
+    function selectLevel(levelKey) {
+      currentSelectedLevel = levelKey;
+      const cfg = LEVELS_CONFIG[levelKey];
+
+      if (appState.unlockedLevels.includes(levelKey)) {
+        openVideoLibrary(levelKey);
+        return;
+      }
+
+      const pill = document.getElementById('pay-level-pill');
+      pill.textContent = cfg.label;
+      pill.style.borderColor = cfg.accent;
+      pill.style.color = cfg.accent;
+
+      document.getElementById('pay-subtitle').textContent = `NIVEAU ${cfg.label}`;
+      document.getElementById('pay-price-display').textContent = formatAr(cfg.price);
+      document.getElementById('pending-box').classList.add('hidden');
+      document.getElementById('input-ref-id').value = '';
+
+      showVitrineScreen(2);
+    }
+
+    function simulateGoogleAuth() {
+      const contactInput = document.getElementById('input-user-contact');
+      if (!contactInput.value.trim()) {
+        contactInput.value = 'rider.stunt@gmail.com';
+      }
+      showToast('Compte Google associé !', '✅');
+    }
+
+    async function submitPayment() {
+      const contact = document.getElementById('input-user-contact').value.trim() || 'Rider STUNT';
+      const refId = document.getElementById('input-ref-id').value.trim();
+      const payBtn = document.getElementById('btn-submit-pay');
+
+      if (!refId) {
+        showToast('Entrez votre ID REF MVola !', '⚠️');
+        document.getElementById('input-ref-id').focus();
+        return;
+      }
+
+      const cfg = LEVELS_CONFIG[currentSelectedLevel];
+      const formattedRef = refId.toUpperCase().startsWith('REF') ? refId.toUpperCase() : `REF #${refId.toUpperCase()}`;
+      const createdAt = new Date().toISOString();
+
+      payBtn.disabled = true;
+      payBtn.textContent = '...';
+      setDbStatus('sync', 'DB: INSERT...');
+
+      try {
+        await executeTursoPipeline([
+          {
+            sql: `INSERT INTO payments (user_contact, level, amount, ref_id, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)`,
+            args: [contact, currentSelectedLevel, cfg.price, formattedRef, createdAt]
+          }
+        ]);
+        await syncFromTurso(false);
+        document.getElementById('pending-box').classList.remove('hidden');
+        showToast('Paiement enregistré dans Turso DB !', '🚀');
+      } catch (err) {
+        console.error('Erreur INSERT payment:', err);
+        // Fallback local si hors-ligne
+        appState.pendingPayments.unshift({
+          id: 'local_' + Date.now(),
+          name: contact,
+          ref: formattedRef,
+          level: currentSelectedLevel,
+          amount: cfg.price
+        });
+        saveLocalCache();
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+        document.getElementById('pending-box').classList.remove('hidden');
+        showToast('Enregistré localement (hors-ligne)', '⚠️');
+      } finally {
+        payBtn.disabled = false;
+        payBtn.textContent = 'PAYER';
+      }
+    }
+
+    // =========================================================
+    // LECTEUR VIDÉO AVEC ÉGALISEUR ANIMÉ (MP4 & YOUTUBE)
+    // =========================================================
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    function openVideoLibrary(levelKey) {
+      const cfg = LEVELS_CONFIG[levelKey];
+      const titleEl = document.getElementById('video-level-title');
+      titleEl.textContent = `NIVEAU ${cfg.label}`;
+      titleEl.style.color = cfg.accent;
+
+      const container = document.getElementById('videos-container');
+      const vids = appState.videos[levelKey] || [];
+
+      if (vids.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-zinc-500 text-xs">Aucune vidéo publiée dans ce niveau.</div>`;
+      } else {
+        container.innerHTML = vids.map((v) => {
+          const ytId = extractYouTubeId(v.url || '');
+          if (ytId) {
+            return `
+              <div class="bg-[#12121E] border border-white/10 hover:border-white/25 rounded-2xl p-3.5 space-y-3 shadow-xl transition">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display font-bold text-xs tracking-wider text-white uppercase">${v.title}</h3>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-[#ff007f]/20 text-[#ff007f] font-bold">YOUTUBE</span>
+                </div>
+                <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-white/10">
+                  <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${v.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="bg-[#12121E] border border-white/10 hover:border-white/25 rounded-2xl p-3.5 space-y-3 shadow-xl transition">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-xs tracking-wider text-white uppercase">${v.title}</h3>
+                <!-- Égaliseur visuel animé -->
+                <div id="eq-${v.id}" class="hidden items-end gap-0.5 h-4 px-1">
+                  <span class="eq-bar w-1 bg-[#b8ff00] rounded-full"></span>
+                  <span class="eq-bar w-1 bg-[#ff007f] rounded-full"></span>
+                  <span class="eq-bar w-1 bg-[#00f5d4] rounded-full"></span>
+                  <span class="eq-bar w-1 bg-[#8A2BE2] rounded-full"></span>
+                </div>
+              </div>
+
+              <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-white/10">
+                <video id="player-${v.id}" class="w-full h-full object-cover" src="${v.url}" playsinline preload="metadata" onended="onVideoEnded('${v.id}')"></video>
+              </div>
+
+              <!-- Contrôles <<  |>  >> -->
+              <div class="grid grid-cols-3 gap-2.5 pt-1">
+                <button onclick="seekVideo('${v.id}', -5)" class="py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-[#00f5d4] flex items-center justify-center transition active:scale-95" title="-5s">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                  </svg>
+                </button>
+
+                <button id="playbtn-${v.id}" onclick="togglePlayVideo('${v.id}')" class="btn-shine py-2 rounded-xl bg-gradient-to-r from-[#ff007f] to-[#8A2BE2] text-white font-bold flex items-center justify-center shadow-lg shadow-[#ff007f]/25 transition active:scale-95" title="Lecture / Pause">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </button>
+
+                <button onclick="seekVideo('${v.id}', 5)" class="py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-[#00f5d4] flex items-center justify-center transition active:scale-95" title="+5s">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      showVitrineScreen(3);
+    }
+
+    function togglePlayVideo(vidId) {
+      const video = document.getElementById(`player-${vidId}`);
+      const btn = document.getElementById(`playbtn-${vidId}`);
+      const eq = document.getElementById(`eq-${vidId}`);
+      if (!video) return;
+
+      if (video.paused) {
+        video.play();
+        btn.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        if (eq) { eq.classList.remove('hidden'); eq.classList.add('flex'); }
+      } else {
+        video.pause();
+        btn.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        if (eq) { eq.classList.add('hidden'); eq.classList.remove('flex'); }
+      }
+    }
+
+    function onVideoEnded(vidId) {
+      const btn = document.getElementById(`playbtn-${vidId}`);
+      const eq = document.getElementById(`eq-${vidId}`);
+      if (btn) btn.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      if (eq) { eq.classList.add('hidden'); eq.classList.remove('flex'); }
+    }
+
+    function seekVideo(vidId, seconds) {
+      const video = document.getElementById(`player-${vidId}`);
+      if (!video) return;
+      video.currentTime = Math.max(0, video.currentTime + seconds);
+    }
+
+    // =========================================================
+    // LOGIQUE ADMIN (CONNECTÉE À TURSO DB)
+    // =========================================================
+    function showAdminScreen(num) {
+      const titles = { 1: 'ADMIN', 2: 'REVENUE', 3: 'CONFIRMATION' };
+      document.getElementById('admin-header-title').textContent = titles[num] || 'ADMIN';
+
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`admin-screen-${n}`);
+        if (n === num) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      if (num === 2) renderRevenus();
+      if (num === 3) renderConfirmations();
+    }
+
+    async function adminUploadVideo(levelKey) {
+      const titleInput = document.getElementById('admin-vid-title');
+      const urlInput = document.getElementById('admin-vid-url');
+
+      const count = (appState.videos[levelKey]?.length || 0) + 1;
+      const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][count - 1] || count;
+      const title = titleInput.value.trim() || `VIDÉO ${roman} — Session Stunt`;
+      const url = urlInput.value.trim() || 'https://assets.mixkit.co/videos/preview/mixkit-motorcyclist-riding-on-a-road-at-sunset-41763-large.mp4';
+      const createdAt = new Date().toISOString();
+
+      setDbStatus('sync', 'DB: UPLOAD...');
+      try {
+        await executeTursoPipeline([
+          {
+            sql: `INSERT INTO videos (level, title, video_url, duration, created_at) VALUES (?, ?, ?, '02:30', ?)`,
+            args: [levelKey, title, url, createdAt]
+          }
+        ]);
+        titleInput.value = '';
+        urlInput.value = '';
+        await syncFromTurso(false);
+        showToast(`Vidéo publiée dans Turso (${LEVELS_CONFIG[levelKey].label}) !`, '🎬');
+      } catch (err) {
+        console.error('Erreur INSERT video:', err);
+        if (!appState.videos[levelKey]) appState.videos[levelKey] = [];
+        appState.videos[levelKey].push({ id: 'vid_' + Date.now(), title, url });
+        titleInput.value = '';
+        urlInput.value = '';
+        saveLocalCache();
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+        showToast(`Vidéo ajoutée en cache local (${LEVELS_CONFIG[levelKey].label})`, '⚠️');
+      }
+    }
+
+    function renderRevenus() {
+      document.getElementById('total-solde-display').textContent = formatAr(appState.solde);
+      const historyList = document.getElementById('revenue-history-list');
+
+      if (appState.approvedHistory.length === 0) {
+        historyList.innerHTML = `<p class="text-zinc-500 text-center py-3">Solde actuel à 0 AR. Aucun paiement validé dans Turso.</p>`;
+        return;
+      }
+
+      historyList.innerHTML = appState.approvedHistory.map(item => `
+        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-[#090912] border border-white/10">
+          <div>
+            <span class="font-semibold text-white">${item.name}</span>
+            <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">${item.level}</span>
+          </div>
+          <span class="font-display font-bold text-[#b8ff00]">+${formatAr(item.amount)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderConfirmations() {
+      const listEl = document.getElementById('confirmation-list');
+
+      if (appState.pendingPayments.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#12121E] border border-white/10 rounded-2xl p-8 text-center space-y-2 my-8">
+            <p class="text-2xl">⚡</p>
+            <p class="font-display font-bold text-xs text-white tracking-wider">AUCUNE CONFIRMATION EN ATTENTE</p>
+            <p class="text-xs text-zinc-400">Lorsqu’un client paie via MVola (038 55 388 89), sa référence apparaîtra ici en temps réel depuis Turso DB.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.pendingPayments.map(pay => {
+        const cfg = LEVELS_CONFIG[pay.level] || LEVELS_CONFIG.MOYEN;
+        return `
+          <div class="bg-[#12121E] border border-white/10 hover:border-white/25 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-sm text-white truncate">${pay.name}</p>
+              <p class="font-mono text-xs text-[#00f5d4] mt-0.5">${pay.ref}</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">
+                Niveau <strong style="color:${cfg.accent}">${cfg.label}</strong> • <span class="text-[#b8ff00] font-bold">${formatAr(pay.amount)}</span>
+              </p>
+            </div>
+
+            <!-- Boutons X et ✓ -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="handlePaymentDecision('${pay.id}', false)" title="Refuser" class="w-10 h-10 rounded-xl border border-[#ff007f]/60 bg-[#ff007f]/15 hover:bg-[#ff007f] text-[#ff007f] hover:text-white font-black text-base flex items-center justify-center transition active:scale-90">
+                ✕
+              </button>
+              <button onclick="handlePaymentDecision('${pay.id}', true)" title="Confirmer" class="w-10 h-10 rounded-xl border border-[#b8ff00]/60 bg-[#b8ff00]/15 hover:bg-[#b8ff00] text-[#b8ff00] hover:text-black font-black text-base flex items-center justify-center transition active:scale-90">
+                ✓
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handlePaymentDecision(paymentId, isApproved) {
+      const idx = appState.pendingPayments.findIndex(p => String(p.id) === String(paymentId));
+      if (idx === -1) return;
+
+      const payment = appState.pendingPayments[idx];
+      const newStatus = isApproved ? 'approved' : 'rejected';
+
+      setDbStatus('sync', 'DB: UPDATE...');
+      try {
+        if (!String(paymentId).startsWith('local_')) {
+          await executeTursoPipeline([
+            {
+              sql: `UPDATE payments SET status = ? WHERE id = ?`,
+              args: [newStatus, Number(paymentId)]
+            }
+          ]);
+        }
+
+        if (isApproved && !appState.unlockedLevels.includes(payment.level)) {
+          appState.unlockedLevels.push(payment.level);
+        }
+
+        await syncFromTurso(false);
+        showToast(isApproved ? `Validé dans Turso ! +${formatAr(payment.amount)}` : 'Paiement rejeté', isApproved ? '✅' : '❌');
+      } catch (err) {
+        console.error('Erreur UPDATE payment:', err);
+        appState.pendingPayments.splice(idx, 1);
+        if (isApproved) {
+          appState.solde += payment.amount;
+          appState.approvedHistory.unshift({
+            name: payment.name,
+            level: LEVELS_CONFIG[payment.level]?.label || payment.level,
+            amount: payment.amount
+          });
+          if (!appState.unlockedLevels.includes(payment.level)) {
+            appState.unlockedLevels.push(payment.level);
+          }
+        }
+        saveLocalCache();
+        setDbStatus('offline', 'DB: LOCAL CACHE');
+        renderConfirmations();
+        showToast(isApproved ? `Validé localement ! +${formatAr(payment.amount)}` : 'Rejeté localement', '⚠️');
+      }
+    }
+
+    function updateUIState() {
+      const pendingCount = appState.pendingPayments.length;
+
+      // Point lumineux sur la petite clé Admin si paiement en attente
+      const dotPing = document.getElementById('key-notif-dot');
+      const dotStatic = document.getElementById('key-notif-static');
+      if (pendingCount > 0) {
+        dotPing.classList.remove('hidden');
+        dotStatic.classList.remove('hidden');
+      } else {
+        dotPing.classList.add('hidden');
+        dotStatic.classList.add('hidden');
+      }
+
+      document.getElementById('mini-revenue-pill').textContent = formatAr(appState.solde);
+      document.getElementById('mini-pending-pill').textContent = pendingCount;
+
+      Object.keys(LEVELS_CONFIG).forEach(key => {
+        const badgeEl = document.getElementById(`badge-${key}`);
+        if (!badgeEl) return;
+        if (appState.unlockedLevels.includes(key)) {
+          badgeEl.textContent = '✓ DÉBLOQUÉ';
+          badgeEl.style.backgroundColor = '#b8ff00';
+          badgeEl.style.color = '#000000';
+        } else {
+          badgeEl.textContent = formatAr(LEVELS_CONFIG[key].price);
+          badgeEl.style.backgroundColor = '';
+          badgeEl.style.color = '';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateUIState();
+      initAndSyncTurso();
+    });
+  </script>
+</body>
+</html>
